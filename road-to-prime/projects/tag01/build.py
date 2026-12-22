@@ -89,9 +89,8 @@ def main():
             s2, e2 = s, e
         s2, e2 = round(round(s2 * FPS) / FPS, 3), round(round(e2 * FPS) / FPS, 3)   # auf Frame-Raster, sonst driftet Ton/Bild
         dur = round(e2 - s2, 3)
-        adjust = ("eq=gamma=1.14:contrast=1.07:saturation=1.06" if src == B      # Café: dunkler, etwas anheben
-                  else "eq=gamma=0.98:contrast=1.16:saturation=1.05")          # Mekka: flach, mehr Kontrast
-        clips.append({"file": f"raw/{src}.mp4", "start": s2, "end": e2, "crop_x": x, "zoom": z, "fade": 0.012, "adjust": adjust})
+        look = "slog_cafe" if src == B else "slog_mekka"   # S-Log3-Grade pro Szene (grade/slog_grade.py)
+        clips.append({"file": f"raw/{src}.mp4", "start": s2, "end": e2, "crop_x": x, "zoom": z, "fade": 0.012, "look": look})
         report.append(f"{idx:2d} {src} {s2:7.2f}-{e2:7.2f} ({dur:4.2f}s) @ {t:6.2f}  {text}")
         def inside(w):
             if (src, w["s"]) in DROP: return False
@@ -153,14 +152,15 @@ def main():
         {"type": "Header", "at": outro_at, **head, "props": {"fps": FPS, "frames": F(t - outro_at)}},
     ]
     proj = {
-        "day": 1, "fps": FPS, "format": "landscape", "look": "golden", "look_strength": 0.85,
+        "day": 1, "fps": FPS, "format": "landscape", "look_strength": 1.0,
+        "finish": "vignette=angle=0.32,noise=alls=3:allf=t",
         "denoise": "hqdn3d=2:1.5:5:4",
         "voice": True,
         "clips": clips,
         "captions": {"enabled": True, "language": "de", "words_file": "work/words_edit.json",
                      "keywords": KEYWORDS, "style": "cinema", "size": 104},
         "graphics": graphics,
-        "sfx": {"volume": 0.8},
+        "sfx": {"volume": 0.45},
     }
     (HERE / "project.json").write_text(json.dumps(proj, ensure_ascii=False, indent=2))
 

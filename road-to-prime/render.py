@@ -75,6 +75,7 @@ def grade_filter(info, look, strength, draft, c=None, proj=None):
         else:
             f.append(f"split[a][b];[b]{lut}[g];[a][g]blend=all_expr='A*(1-{strength})+B*{strength}'")
     f.append("unsharp=5:5:0.35:5:5:0")
+    if proj.get("finish"): f.append(proj["finish"])   # z. B. Vignette + Filmkorn
     return ",".join(f)
 
 
