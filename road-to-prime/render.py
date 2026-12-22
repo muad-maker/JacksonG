@@ -356,12 +356,13 @@ def main():
         fc.append(f"{voice}loudnorm=I=-14:TP=-1.0:LRA=11[aout]")
     if proj.get("level_match"):
         # 2 Durchgänge: Ton-Mix messen, dann linear auf -14 LUFS (kein dynamisches Pumpen der Hintergrundgeräusche)
-        afc = [x for x in fc if "[aout]" not in x and ":v]" not in x and "[v" not in x.split("]")[0] and "vout" not in x]
+        afc = [x for x in fc if "[aout]" not in x and (":a]" in x or "amix" in x or x.startswith("[vox]") or x.startswith("[0:a]"))]
         last_a = "[mix]" if any("[mix]" in x for x in afc) else voice
         afc.append(f"{last_a}loudnorm=I=-14:TP=-1.0:LRA=11:print_format=json[aout]")
         mcmd = [str(x) for x in cmd] + ["-filter_complex", ";".join(afc), "-map", "[aout]", "-t", str(dur), "-f", "null", "-"]
-        mcmd = [x for x in mcmd if x != "-stats"]
+        mcmd = [("info" if x == "error" else x) for x in mcmd if x != "-stats"]   # loudnorm meldet JSON auf Info-Level
         err = subprocess.run(mcmd, capture_output=True, text=True).stderr
+        if "{" not in err: print(" ".join(mcmd)[-900:]); print(err[-1500:])
         m = json.loads(err[err.rindex("{"):err.rindex("}") + 1])
         ln = (f"loudnorm=I=-14:TP=-1.0:LRA=11:linear=true:measured_I={m['input_i']}:measured_TP={m['input_tp']}:"
               f"measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}[aout]")
