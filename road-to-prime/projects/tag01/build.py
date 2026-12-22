@@ -155,7 +155,7 @@ def main():
         "day": 1, "fps": FPS, "format": "landscape", "look_strength": 1.0,
         "finish": "vignette=angle=0.32,noise=alls=3:allf=t",
         "denoise": "hqdn3d=2:1.5:5:4",
-        "voice": True,
+        "voice": True, "level_match": True,
         "clips": clips,
         "captions": {"enabled": True, "language": "de", "words_file": "work/words_edit.json",
                      "keywords": KEYWORDS, "style": "cinema", "size": 104},

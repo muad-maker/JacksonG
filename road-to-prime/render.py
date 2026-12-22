@@ -55,6 +55,20 @@ def crop_filter(info, c):
     return f"crop={cw}:{ch}:{int(x)}:{int(y)}"
 
 
+def clip_gain(src, start, end, target=-20.0):
+    """Lautheit eines Ausschnitts messen (EBU R128) -> dB-Korrektur, damit alle Szenen gleich laut sind."""
+    cmd = ["ffmpeg", "-hide_banner", "-nostats"]
+    if start: cmd += ["-ss", str(start)]
+    cmd += ["-i", str(src)]
+    if end is not None: cmd += ["-t", str(float(end) - float(start or 0))]
+    out = subprocess.run(cmd + ["-vn", "-af", "ebur128", "-f", "null", "-"], capture_output=True, text=True).stderr
+    try:
+        i = float(out.rsplit("I:", 1)[1].split("LUFS")[0])
+    except (IndexError, ValueError):
+        return 0.0
+    return max(-12.0, min(12.0, target - i)) if i > -70 else 0.0
+
+
 def grade_filter(info, look, strength, draft, c=None, proj=None):
     c, proj = c or {}, proj or {}
     w, h = (W // 2, H // 2) if draft else (W, H)
@@ -95,7 +109,8 @@ def prepare_clips(proj, work, draft):
         if not has_audio(src):
             cmd += ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-shortest"]
         vol = c.get("volume", 1.0)
-        af = f"aresample=48000,volume={vol}"
+        gain = clip_gain(src, c.get("start"), c.get("end")) if proj.get("level_match") else 0.0
+        af = f"aresample=48000,volume={vol},volume={gain:.2f}dB"
         if c.get("fade") and c.get("end") is not None:   # Mini-Blenden gegen Knackser an Schnitten
             d, ln = float(c["fade"]), float(c["end"]) - float(c.get("start", 0))
             af += f",afade=t=in:d={d},afade=t=out:st={ln - d:.3f}:d={d}"
@@ -320,7 +335,9 @@ def main():
     sfx_vol = proj.get("sfx", {}).get("volume", 1.0)
     voice = "[0:a]"
     if proj.get("voice"):   # Stimme: Rumpeln weg, leichtes Entrauschen, sanft komprimieren
-        fc.append("[0:a]highpass=f=80,afftdn=nr=8:nf=-42:tn=1,acompressor=threshold=-22dB:ratio=2.5:attack=8:release=120:makeup=2[vox]")
+        # sanft: Rumpeln raus, leichtes Entrauschen ohne "Unterwasser"-Klang, etwas Präsenz, ruhige Kompression
+        fc.append("[0:a]highpass=f=75,afftdn=nr=5:nf=-50:tn=0,equalizer=f=250:t=q:w=1.2:g=-1.5,"
+                  "equalizer=f=3500:t=q:w=1.0:g=1.5,acompressor=threshold=-24dB:ratio=2:attack=15:release=200:makeup=1.5[vox]")
         voice = "[vox]"
     mix = [voice]
     for i, (at, f, _) in enumerate(gfx, 1):
@@ -337,6 +354,19 @@ def main():
         fc.append("[mix]loudnorm=I=-14:TP=-1.0:LRA=11[aout]")
     else:
         fc.append(f"{voice}loudnorm=I=-14:TP=-1.0:LRA=11[aout]")
+    if proj.get("level_match"):
+        # 2 Durchgänge: Ton-Mix messen, dann linear auf -14 LUFS (kein dynamisches Pumpen der Hintergrundgeräusche)
+        afc = [x for x in fc if "[aout]" not in x and ":v]" not in x and "[v" not in x.split("]")[0] and "vout" not in x]
+        last_a = "[mix]" if any("[mix]" in x for x in afc) else voice
+        afc.append(f"{last_a}loudnorm=I=-14:TP=-1.0:LRA=11:print_format=json[aout]")
+        mcmd = [str(x) for x in cmd] + ["-filter_complex", ";".join(afc), "-map", "[aout]", "-t", str(dur), "-f", "null", "-"]
+        mcmd = [x for x in mcmd if x != "-stats"]
+        err = subprocess.run(mcmd, capture_output=True, text=True).stderr
+        m = json.loads(err[err.rindex("{"):err.rindex("}") + 1])
+        ln = (f"loudnorm=I=-14:TP=-1.0:LRA=11:linear=true:measured_I={m['input_i']}:measured_TP={m['input_tp']}:"
+              f"measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}[aout]")
+        fc = [x.replace("loudnorm=I=-14:TP=-1.0:LRA=11[aout]", ln) for x in fc]
+        print(f"  Lautheit gemessen: {m['input_i']} LUFS -> -14 LUFS linear")
     name = proj.get("output", f"RoadToPrime_Tag{proj['day']:02d}") + ("_draft" if a.draft else "_4K") + ".mp4"
     out = pfile.parent / name
     cmd += ["-filter_complex", ";".join(fc), "-map", "[vout]", "-map", "[aout]", "-t", dur,
