@@ -12,3 +12,9 @@ command -v ffmpeg >/dev/null || (apt-get update && apt-get install -y ffmpeg)
 .venv/bin/python grade/make_luts.py
 .venv/bin/python grade/make_sfx.py
 echo "Road to Prime: Setup fertig."
+
+# KI-Hochskalierung (Real-ESRGAN general x4v3) für komprimiertes Material
+mkdir -p models
+for m in realesr-general-x4v3 realesr-general-wdn-x4v3; do
+  [ -f models/$m.pth ] || curl -sL -o models/$m.pth "https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/$m.pth"
+done

@@ -7,3 +7,4 @@ projects/*/raw/
 projects/*/*.mp4
 projects/_test/
 __pycache__/
+models/*.pth
