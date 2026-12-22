@@ -3,10 +3,10 @@ import {interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
 import {Card, FlameIcon, Label, Stage, T, fmt, useCount, useEnterExit} from './theme';
 
 export type Meal = {name: string; kcal: number};
-export type CaloriesProps = {eaten: number; goal: number; meals?: Meal[]; protein?: number};
+export type CaloriesProps = {eaten: number; goal?: number; meals?: Meal[]; protein?: number};
 
 /** Kalorien-Widget: leuchtender Ring (Opal-Stil) + Mahlzeiten, die nacheinander reinkommen. */
-export const Calories: React.FC<CaloriesProps> = ({eaten, goal, meals = [], protein}) => {
+export const Calories: React.FC<CaloriesProps> = ({eaten, goal = 2300, meals = [], protein}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const {style} = useEnterExit(0);

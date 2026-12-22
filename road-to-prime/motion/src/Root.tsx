@@ -15,7 +15,7 @@ export const Root: React.FC = () => (
     <Composition id="Header" component={Header} durationInFrames={105} {...V} defaultProps={{day: 1, total: 100}} />
     <Composition id="Steps" component={Steps} durationInFrames={135} {...V} defaultProps={{steps: 10432, goal: 10000}} />
     <Composition id="Calories" component={Calories} durationInFrames={150} {...V}
-      defaultProps={{eaten: 1850, goal: 2200, protein: 145, meals: [{name: 'Frühstück', kcal: 420}, {name: 'Mittag', kcal: 680}, {name: 'Abend', kcal: 610}, {name: 'Snack', kcal: 140}]}} />
+      defaultProps={{eaten: 2150, goal: 2300, protein: 145, meals: [{name: 'Frühstück', kcal: 420}, {name: 'Mittag', kcal: 680}, {name: 'Abend', kcal: 610}, {name: 'Snack', kcal: 140}]}} />
     <Composition id="Challenge" component={Challenge} durationInFrames={135} {...V} defaultProps={{title: 'Kein Zucker heute', success: true, revealAt: 45}} />
     <Composition id="Calendar" component={Calendar} durationInFrames={150} {...V} defaultProps={{day: 12, results: 'gggggrgggg g'.replace(/ /g, '')}} />
     <Composition id="Weight" component={Weight} durationInFrames={135} {...V} defaultProps={{weights: [104.2, 103.1, 102.6, 101.4]}} />
