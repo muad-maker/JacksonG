@@ -1,0 +1,13 @@
+#!/bin/bash
+# Installiert alles für die Road-to-Prime-Pipeline (idempotent).
+set -e
+cd "$(dirname "$0")"
+command -v ffmpeg >/dev/null || (apt-get update && apt-get install -y ffmpeg)
+[ -d .venv ] || python3 -m venv .venv
+.venv/bin/pip install -q --upgrade pip
+.venv/bin/pip install -q openai-whisper numpy pillow
+# Whisper-Modell vorab laden
+.venv/bin/python -c "import whisper; whisper.load_model('small')"
+(cd motion && npm install --no-audit --no-fund)
+.venv/bin/python grade/make_luts.py
+echo "Road to Prime: Setup fertig."

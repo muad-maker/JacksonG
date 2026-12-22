@@ -1,0 +1,8 @@
+.venv/
+motion/node_modules/
+.graphics_cache/
+projects/*/work/
+projects/*/work_draft/
+projects/*/raw/
+projects/*/*.mp4
+projects/_test/
