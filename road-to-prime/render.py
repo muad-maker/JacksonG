@@ -162,7 +162,8 @@ def render_graphic(g, cache_dir, draft):
     props = dict(g.get("props", {}))
     if g["type"] in ("Header", "Calendar"):
         props.setdefault("day", g.get("_day"))
-    key = hashlib.sha1(json.dumps([g["type"], props, draft], sort_keys=True).encode()).hexdigest()[:12]
+    src_hash = hashlib.sha1(b"".join(p.read_bytes() for p in sorted((MOTION / "src").glob("*.tsx")))).hexdigest()[:8]
+    key = hashlib.sha1(json.dumps([g["type"], props, draft, src_hash], sort_keys=True).encode()).hexdigest()[:12]
     out = cache_dir / f"{g['type']}_{key}.mov"
     if not out.exists():
         cmd = ["npx", "remotion", "render", "src/index.ts", g["type"], out, "--codec=prores", "--prores-profile=4444",
@@ -213,9 +214,20 @@ def main():
     if ass:
         fc.append(f"[{last}]subtitles={ass}:fontsdir={FONTS}[vs]"); last = "vs"
     fc.append(f"[{last}]format=yuv420p[vout]")
+    # Ton: Stimme + Soundeffekte der Grafiken (+ optional Musik)
+    sfx_vol = proj.get("sfx", {}).get("volume", 1.0)
+    mix = ["[0:a]"]
+    for i, (at, f) in enumerate(gfx, 1):
+        if has_audio(f) and sfx_vol > 0:
+            ms = int(at * 1000)
+            fc.append(f"[{i}:a]asetpts=PTS-STARTPTS,aresample=48000,volume={sfx_vol},adelay={ms}:all=1[s{i}]")
+            mix.append(f"[s{i}]")
     if music:
         mi = len(gfx) + 1
-        fc.append(f"[{mi}:a]volume={music.get('volume', 0.12)},atrim=0:{dur}[m];[0:a][m]amix=inputs=2:duration=first:normalize=0[mix]")
+        fc.append(f"[{mi}:a]volume={music.get('volume', 0.12)},atrim=0:{dur}[m]")
+        mix.append("[m]")
+    if len(mix) > 1:
+        fc.append(f"{''.join(mix)}amix=inputs={len(mix)}:duration=first:normalize=0[mix]")
         fc.append("[mix]loudnorm=I=-14:TP=-1.0:LRA=11[aout]")
     else:
         fc.append("[0:a]loudnorm=I=-14:TP=-1.0:LRA=11[aout]")

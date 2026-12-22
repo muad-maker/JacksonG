@@ -10,4 +10,5 @@ command -v ffmpeg >/dev/null || (apt-get update && apt-get install -y ffmpeg)
 .venv/bin/python -c "import whisper; whisper.load_model('small')"
 (cd motion && npm install --no-audit --no-fund)
 .venv/bin/python grade/make_luts.py
+.venv/bin/python grade/make_sfx.py
 echo "Road to Prime: Setup fertig."

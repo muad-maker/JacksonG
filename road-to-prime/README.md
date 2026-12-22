@@ -24,6 +24,7 @@ fertige **4K-Videos (2160×3840, 30 fps)** mit Color Grading, Wort-für-Wort-Unt
 | `captions` | `language`, `model` (base/small/medium), `keywords` (immer gelb), `replace` ([["falsch","richtig"]]) |
 | `graphics[]` | `type`, `at` (Sekunde im Video), `props` |
 | `music` | optional `{"file": "...", "volume": 0.12}` |
+| `sfx` | optional `{"volume": 1.0}` – Lautstärke der Soundeffekte (0 = aus) |
 
 ## Motion Graphics (`motion/src`)
 | type | props | Beispiel |
@@ -39,6 +40,7 @@ Live-Vorschau/Feintuning der Grafiken: `cd motion && npx remotion studio`.
 
 ## Technik
 - iPhone-HDR (HLG/Dolby Vision) wird automatisch korrekt nach SDR umgewandelt.
+- Jede Grafik hat passende Soundeffekte (Whoosh, Klicks, Erfolg/Fail …), synthetisiert von `grade/make_sfx.py` → `motion/public/sfx/`.
 - Looks sind eigene 3D-LUTs (`grade/make_luts.py` → `grade/luts/*.cube`).
 - Ton wird auf −14 LUFS normalisiert (TikTok-Standard).
 - Export: H.264 High, CRF 16, AAC 320k, faststart.

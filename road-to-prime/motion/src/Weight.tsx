@@ -1,6 +1,6 @@
 import React from 'react';
 import {interpolate, spring, useCurrentFrame, useVideoConfig, Easing} from 'remotion';
-import {Card, Label, Stage, T, useEnterExit} from './theme';
+import {Card, InOut, Label, Sfx, Stage, T, useEnterExit} from './theme';
 
 export type WeightProps = {weights: number[]};
 
@@ -17,6 +17,9 @@ export const Weight: React.FC<WeightProps> = ({weights}) => {
   const f1 = (n: number) => n.toLocaleString('de-DE', {minimumFractionDigits: 1, maximumFractionDigits: 1});
   return (
     <Stage top={900}>
+      <InOut />
+      {weights.map((_, i) => <Sfx key={i} name="tick" at={12 + i * 4} volume={0.35} />)}
+      <Sfx name={total <= 0 ? 'success' : 'fail'} at={50} volume={0.65} />
       <Card style={style}>
         <Label>Gewicht</Label>
         <div style={{display: 'flex', alignItems: 'baseline', gap: 30, marginTop: 24}}>

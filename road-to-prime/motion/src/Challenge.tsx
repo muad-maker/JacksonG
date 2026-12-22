@@ -1,6 +1,6 @@
 import React from 'react';
 import {interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
-import {Card, Check, Cross, Label, Stage, T, useEnterExit} from './theme';
+import {Card, Check, Cross, InOut, Label, Sfx, Stage, T, useEnterExit} from './theme';
 
 export type ChallengeProps = {title: string; success: boolean; revealAt?: number};
 
@@ -16,6 +16,10 @@ export const Challenge: React.FC<ChallengeProps> = ({title, success, revealAt = 
   const pulse = shown ? 0.5 + 0.5 * Math.sin((frame - revealAt) / 6) : 0;
   return (
     <Stage top={1000}>
+      <InOut />
+      {[15, 30].filter((f) => f < revealAt - 6).map((f) => <Sfx key={f} name="pulse" at={f} volume={0.6} />)}
+      <Sfx name={success ? 'success' : 'fail'} at={revealAt} volume={0.75} />
+      {!success && <Sfx name="impact" at={revealAt} volume={0.6} />}
       <div style={{...style, transform: `${style.transform} translateX(${shake}px)`}}>
         <Card glow={shown ? `${accent}${Math.round(40 + pulse * 40).toString(16)}` : undefined} style={{borderColor: shown ? `${accent}88` : undefined}}>
           <div style={{display: 'inline-block', padding: '16px 36px', borderRadius: 999, background: `${T.yellow}22`, border: `3px solid ${T.yellow}66`}}>

@@ -1,6 +1,6 @@
 import React from 'react';
 import {spring, useCurrentFrame, useVideoConfig} from 'remotion';
-import {Card, Label, Stage, T, useEnterExit} from './theme';
+import {Card, InOut, Label, Sfx, Stage, T, useEnterExit} from './theme';
 
 export type CalendarProps = {day: number; results: string; total?: number};
 
@@ -13,6 +13,9 @@ export const Calendar: React.FC<CalendarProps> = ({day, results, total = 100}) =
   const streak = (() => { let s = 0; for (let i = results.length - 1; i >= 0 && results[i] === 'g'; i--) s++; return s; })();
   return (
     <Stage top={820}>
+      <InOut />
+      <Sfx name="riser" at={6} volume={0.4} />
+      <Sfx name="shimmer" at={52} volume={0.45} />
       <Card style={style}>
         <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'baseline'}}>
           <Label>Road to Prime</Label>

@@ -1,6 +1,6 @@
 import React from 'react';
 import {interpolate, useCurrentFrame, Easing} from 'remotion';
-import {T, useEnterExit} from './theme';
+import {InOut, Sfx, T, useEnterExit} from './theme';
 
 export type HeaderProps = {day: number; total?: number};
 
@@ -16,6 +16,10 @@ export const Header: React.FC<HeaderProps> = ({day, total = 100}) => {
   const num = `${String(day).padStart(2, '0')}/${total}`;
   return (
     <div style={{position: 'absolute', inset: 0, fontFamily: T.font}}>
+      <InOut />
+      <Sfx name="load" at={18} volume={0.5} />
+      <Sfx name="shimmer" at={46} volume={0.45} />
+      {done && <Sfx name="success" at={48} volume={0.7} />}
       <div style={{position: 'absolute', top: 260, left: 280, right: 280, textAlign: 'center', ...style}}>
         <div style={{fontSize: 128, fontWeight: 900, color: T.white, letterSpacing: 4, textShadow: '0 8px 40px rgba(0,0,0,0.6)'}}>ROAD TO PRIME</div>
         <div style={{position: 'relative', marginTop: 56, height: 84, borderRadius: 42, border: `6px solid ${T.white}`, background: 'rgba(255,255,255,0.14)', overflow: 'hidden', boxShadow: '0 10px 50px rgba(0,0,0,0.5)'}}>
@@ -23,9 +27,9 @@ export const Header: React.FC<HeaderProps> = ({day, total = 100}) => {
           <div style={{position: 'absolute', top: 0, bottom: 0, width: '18%', left: `${shine * 100}%`, background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.55), transparent)'}} />
         </div>
         <div style={{marginTop: 40, fontSize: 116, fontWeight: 900, color: T.yellow, fontVariantNumeric: 'tabular-nums', textShadow: '0 8px 40px rgba(0,0,0,0.6)'}}>{num}</div>
-        <div style={{marginTop: 4, fontSize: 56, fontWeight: 700, letterSpacing: 8, color: 'rgba(255,255,255,0.85)', textShadow: '0 6px 30px rgba(0,0,0,0.7)'}}>
-          {done ? 'PRIME UNLOCKED' : 'LOADING MUAD 2.0'}
-        </div>
+        {done && (
+          <div style={{marginTop: 4, fontSize: 56, fontWeight: 700, letterSpacing: 8, color: 'rgba(255,255,255,0.85)', textShadow: '0 6px 30px rgba(0,0,0,0.7)'}}>PRIME UNLOCKED</div>
+        )}
       </div>
     </div>
   );

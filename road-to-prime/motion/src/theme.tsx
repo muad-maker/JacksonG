@@ -1,5 +1,5 @@
 import React from 'react';
-import {interpolate, spring, useCurrentFrame, useVideoConfig, Easing, staticFile, continueRender, delayRender} from 'remotion';
+import {interpolate, spring, useCurrentFrame, useVideoConfig, Easing, staticFile, continueRender, delayRender, Sequence, Html5Audio} from 'remotion';
 
 // Schrift lokal (public/fonts), damit Rendern ohne Internet klappt.
 const fontFamily = 'RTP Inter';
@@ -27,6 +27,27 @@ export const T = {
   border: 'rgba(255,255,255,0.14)',
   radius: 72,
 };
+
+/** Soundeffekt ab Frame `at` (Dateien in public/sfx, erzeugt von grade/make_sfx.py). */
+export const Sfx: React.FC<{name: string; at: number; volume?: number}> = ({name, at, volume = 0.6}) => (
+  <Sequence from={Math.max(0, Math.round(at))} layout="none">
+    <Html5Audio src={staticFile(`sfx/${name}.wav`)} volume={volume} />
+  </Sequence>
+);
+
+/** Standard: Whoosh rein am Anfang, Whoosh raus am Ende. */
+export const InOut: React.FC = () => {
+  const {durationInFrames} = useVideoConfig();
+  return (
+    <>
+      <Sfx name="whoosh_in" at={0} volume={0.45} />
+      <Sfx name="whoosh_out" at={durationInFrames - 14} volume={0.35} />
+    </>
+  );
+};
+
+/** Frame, an dem ein easeOutCubic-Zähler (start..end) den Anteil p erreicht. */
+export const frameAt = (p: number, start: number, end: number) => start + (end - start) * (1 - Math.cbrt(1 - Math.min(p, 1)));
 
 export const fmt = (n: number) => Math.round(n).toLocaleString('de-DE');
 

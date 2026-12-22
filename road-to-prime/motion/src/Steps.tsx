@@ -1,6 +1,6 @@
 import React from 'react';
 import {interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
-import {Card, Check, Cross, Label, ShoeIcon, Stage, T, fmt, useCount, useEnterExit} from './theme';
+import {Card, Check, Cross, InOut, Label, ShoeIcon, Sfx, Stage, T, fmt, frameAt, useCount, useEnterExit} from './theme';
 
 export type StepsProps = {steps: number; goal?: number};
 
@@ -18,6 +18,12 @@ export const Steps: React.FC<StepsProps> = ({steps, goal = 10000}) => {
   const ratio = Math.min(count / goal, 1);
   return (
     <Stage>
+      <InOut />
+      {Array.from({length: segs}).map((_, i) => {
+        const p = ((i + 1) / segs) * (goal / steps);
+        return p <= 1 ? <Sfx key={i} name="tick" at={frameAt(p, 10, 70)} volume={0.28 + i * 0.03} /> : null;
+      })}
+      <Sfx name={reached ? 'success' : 'fail'} at={72} volume={0.7} />
       <Card style={style} glow={finished ? `${accent}33` : undefined}>
         <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between'}}>
           <div style={{display: 'flex', alignItems: 'center', gap: 28}}>

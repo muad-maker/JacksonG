@@ -1,6 +1,6 @@
 import React from 'react';
 import {interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
-import {Card, FlameIcon, Label, Stage, T, fmt, useCount, useEnterExit} from './theme';
+import {Card, FlameIcon, InOut, Label, Sfx, Stage, T, fmt, useCount, useEnterExit} from './theme';
 
 export type Meal = {name: string; kcal: number};
 export type CaloriesProps = {eaten: number; goal?: number; meals?: Meal[]; protein?: number};
@@ -17,6 +17,10 @@ export const Calories: React.FC<CaloriesProps> = ({eaten, goal = 2300, meals = [
   const ratio = Math.min(count / goal, 1);
   return (
     <Stage>
+      <InOut />
+      {meals.map((_, i) => <Sfx key={i} name="pop" at={20 + i * 9} volume={0.45} />)}
+      {protein !== undefined && <Sfx name="tick" at={60} volume={0.4} />}
+      <Sfx name={over ? 'fail' : 'shimmer'} at={70} volume={over ? 0.6 : 0.4} />
       <Card style={style}>
         <div style={{display: 'flex', alignItems: 'center', gap: 28}}>
           <FlameIcon size={80} color={accent} />
