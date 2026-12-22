@@ -41,14 +41,33 @@ def has_audio(path):
     return bool(out.strip())
 
 
-def grade_filter(info, look, strength, draft):
-    w, h = (1080, 1920) if draft else (W, H)
+def crop_filter(info, c):
+    """9:16-Ausschnitt aus beliebigem Material: crop_x/crop_y = Bildmitte (0..1), zoom = Punch-in."""
+    iw, ih = int(info["width"]), int(info["height"])
+    z = float(c.get("zoom", 1.0))
+    if iw / ih > W / H:
+        ch = ih / z; cw = ch * W / H
+    else:
+        cw = iw / z; ch = cw * H / W
+    cw, ch = int(cw) // 2 * 2, int(ch) // 2 * 2
+    x = min(max(float(c.get("crop_x", 0.5)) * iw - cw / 2, 0), iw - cw)
+    y = min(max(float(c.get("crop_y", 0.4)) * ih - ch / 2, 0), ih - ch)
+    return f"crop={cw}:{ch}:{int(x)}:{int(y)}"
+
+
+def grade_filter(info, look, strength, draft, c=None, proj=None):
+    c, proj = c or {}, proj or {}
+    w, h = (W // 2, H // 2) if draft else (W, H)
+    fps = proj.get("fps", FPS)
     f = []
     if info.get("color_transfer") in ("arib-std-b67", "smpte2084"):
         # HDR -> SDR Tonemapping (sonst sieht iPhone-Material auf TikTok blass/ausgebrannt aus)
         f += ["zscale=t=linear:npl=203", "format=gbrpf32le", "zscale=p=bt709",
               "tonemap=tonemap=hable:desat=0", "zscale=t=bt709:m=bt709:r=tv", "format=yuv444p10le"]
-    f += [f"scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos", f"crop={w}:{h}", f"fps={FPS}", "setsar=1"]
+    if proj.get("denoise"): f.append(proj["denoise"])          # vor dem Hochskalieren: Kompressionsrauschen glätten
+    if any(k in c for k in ("crop_x", "crop_y", "zoom")): f.append(crop_filter(info, c))
+    if c.get("adjust", proj.get("adjust")): f.append(c.get("adjust", proj.get("adjust")))   # Belichtung/Kontrast vor dem Look
+    f += [f"scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos", f"crop={w}:{h}", f"fps={fps}", "setsar=1"]
     if look and look != "none":
         lut = f"lut3d=file={LUTS / f'rtp_{look}.cube'}:interp=tetrahedral"
         if strength >= 0.999:
@@ -67,7 +86,7 @@ def prepare_clips(proj, work, draft):
         out = work / f"clip_{i:02d}.mov"
         look = c.get("look", proj.get("look", "clean"))
         strength = c.get("look_strength", proj.get("look_strength", 1.0))
-        vf = grade_filter(info, look, strength, draft)
+        vf = grade_filter(info, look, strength, draft, c, proj)
         cmd = ["ffmpeg", "-y", "-loglevel", "error", "-stats"]
         if c.get("start"): cmd += ["-ss", c["start"]]
         cmd += ["-i", src]
@@ -75,10 +94,17 @@ def prepare_clips(proj, work, draft):
         if not has_audio(src):
             cmd += ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-shortest"]
         vol = c.get("volume", 1.0)
+        af = f"aresample=48000,volume={vol}"
+        if c.get("fade") and c.get("end") is not None:   # Mini-Blenden gegen Knackser an Schnitten
+            d, ln = float(c["fade"]), float(c["end"]) - float(c.get("start", 0))
+            af += f",afade=t=in:d={d},afade=t=out:st={ln - d:.3f}:d={d}"
         cmd += ["-filter_complex", f"[0:v]{vf}[v]", "-map", "[v]", "-map", "0:a?" if has_audio(src) else "1:a",
-                "-af", f"aresample=48000,volume={vol}", "-ac", "2",
+                "-af", af, "-ac", "2",
                 "-c:v", "prores_ks", "-profile:v", "3", "-pix_fmt", "yuv422p10le", "-c:a", "pcm_s16le", out]
-        run(cmd)
+        key = hashlib.sha1(" ".join(map(str, cmd)).encode()).hexdigest()
+        kf = out.with_suffix(".key")
+        if not (out.exists() and kf.exists() and kf.read_text() == key):
+            run(cmd); kf.write_text(key)
         parts.append(out)
     lst = work / "concat.txt"
     lst.write_text("".join(f"file '{p}'\n" for p in parts))
@@ -88,7 +114,9 @@ def prepare_clips(proj, work, draft):
 
 
 # ---------- Untertitel ----------
-def transcribe(base, work, cfg):
+def transcribe(base, work, cfg, proj_dir=None):
+    if cfg.get("words_file"):   # fertige, korrigierte Wortliste (z. B. aus build.py eines Projekts)
+        return json.loads((proj_dir / cfg["words_file"]).read_text())
     cache = work / "words.json"
     if cache.exists():
         return json.loads(cache.read_text())
@@ -110,11 +138,68 @@ def ass_time(t):
     return f"{h}:{m:02d}:{t % 60:05.2f}"
 
 
-def build_ass(words, cfg, out, draft):
+def build_ass_cinema(words, cfg, out, draft, hide=()):
+    """Ruhige, cineastische Untertitel: ganze Phrase, normale Schreibweise, weicher Schatten,
+    gesprochene Wörter weiß, kommende Wörter gedimmt, Schlüsselwörter warm-gelb."""
     scale = 0.5 if draft else 1.0
     kw = {k.lower() for k in cfg.get("keywords", [])}
-    max_words, y = cfg.get("max_words", 3), int(cfg.get("y", 2700) * scale)
-    size = int(cfg.get("size", 150) * scale)
+    size = int(cfg.get("size", 92 if W > H else 110) * scale)
+    y = int(cfg.get("y", H * (0.885 if W > H else 0.72)) * scale)
+    max_chars = cfg.get("max_chars", 42 if W > H else 26)
+    groups, cur = [], []
+    for i, w in enumerate(words):
+        cur.append(w)
+        gap = words[i + 1]["s"] - w["e"] if i + 1 < len(words) else 9
+        nxt_len = len(" ".join(x["w"] for x in cur)) + (len(words[i + 1]["w"]) + 1 if i + 1 < len(words) else 0)
+        if gap > 0.45 or w["w"][-1:] in ".!?" or (w["w"][-1:] in ",;:" and len(cur) >= 3) or nxt_len > max_chars:
+            groups.append(cur); cur = []
+    if cur: groups.append(cur)
+    head = f"""[Script Info]
+ScriptType: v4.00+
+PlayResX: {int(W*scale)}
+PlayResY: {int(H*scale)}
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: C,Inter SemiBold,{size},&H00FFFFFF&,&H00FFFFFF&,&H64000000&,&H82000000&,0,0,0,0,100,100,{0.4*scale:.1f},0,1,{max(1,int(3*scale))},{max(1,int(4*scale))},2,80,80,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+"""
+    warm = "&H5CC8FF&"   # warmes Gold (BGR)
+    lines = []
+    for gi, g in enumerate(groups):
+        nxt = groups[gi + 1][0]["s"] if gi + 1 < len(groups) else 1e9
+        g_end = min(g[-1]["e"] + 0.35, nxt - 0.02)
+        for j, w in enumerate(g):
+            start = w["s"] if j else max(w["s"] - 0.08, 0)
+            end = g[j + 1]["s"] if j + 1 < len(g) else g_end
+            if any(a <= start < b for a, b in hide):
+                continue
+            parts = []
+            for k, x in enumerate(g):
+                clean = x["w"].strip(".,!?:;").lower()
+                spoken = k <= j
+                col = warm if clean in kw else "&HFFFFFF&"
+                alpha = "&H00&" if spoken else "&H8C&"
+                parts.append(r"{\1c" + col + r"\1a" + alpha + r"\3a" + ("&H64&" if spoken else "&HC0&") + r"\4a" + ("&H82&" if spoken else "&HD8&") + "}" + x["w"])
+            fad = r"\fad(140,0)" if j == 0 else ""
+            if j == len(g) - 1: fad = r"\fad(%d,160)" % (140 if j == 0 else 0)
+            pos = r"{\pos(%d,%d)\blur%d%s}" % (int(W * scale / 2), y, max(1, int(4 * scale)), fad)
+            lines.append(f"Dialogue: 0,{ass_time(start)},{ass_time(end)},C,,0,0,0,,{pos}{' '.join(parts)}")
+    out.write_text(head + "\n".join(lines) + "\n", encoding="utf-8")
+    return out
+
+
+def build_ass(words, cfg, out, draft, hide=()):
+    if cfg.get("style") == "cinema":
+        return build_ass_cinema(words, cfg, out, draft, hide)
+    scale = 0.5 if draft else 1.0
+    kw = {k.lower() for k in cfg.get("keywords", [])}
+    max_words, y = cfg.get("max_words", 3), int(cfg.get("y", int(H * 0.70) if H > W else int(H * 0.80)) * scale)
+    size = int(cfg.get("size", 150 if H > W else 128) * scale)
     yellow, white = "&H000AD6FF&", "&H00FFFFFF&"
     # Gruppen bilden: max N Wörter, Umbruch bei Pause oder Satzzeichen
     groups, cur = [], []
@@ -138,10 +223,13 @@ Style: W,Inter Black,{size},{white},{white},&H00000000&,&H90000000&,0,0,0,0,100,
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     lines = []
-    for g in groups:
+    for gi, g in enumerate(groups):
+        nxt = groups[gi + 1][0]["s"] if gi + 1 < len(groups) else 1e9
         for j, w in enumerate(g):
             start = w["s"]
-            end = g[j + 1]["s"] if j + 1 < len(g) else w["e"] + 0.15
+            end = g[j + 1]["s"] if j + 1 < len(g) else min(w["e"] + 0.15, nxt)   # nie zwei Zeilen gleichzeitig
+            if any(a <= start < b for a, b in hide):   # während Grafiken mit hide_captions keine Untertitel
+                continue
             parts = []
             for k, x in enumerate(g):
                 clean = x["w"].strip(".,!?:;").lower()
@@ -158,8 +246,9 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
 
 # ---------- Motion Graphics ----------
-def render_graphic(g, cache_dir, draft):
+def render_graphic(g, cache_dir, draft, fps=FPS):
     props = dict(g.get("props", {}))
+    props.setdefault("fps", fps)
     if g["type"] in ("Header", "Calendar"):
         props.setdefault("day", g.get("_day"))
     src_hash = hashlib.sha1(b"".join(p.read_bytes() for p in sorted((MOTION / "src").glob("*.tsx")))).hexdigest()[:8]
@@ -181,6 +270,9 @@ def main():
     a = ap.parse_args()
     pfile = Path(a.project).resolve()
     proj = json.loads(pfile.read_text()); proj["_dir"] = pfile.parent
+    global W, H
+    if proj.get("format") == "landscape":   # Querformat 4K UHD (Grafiken werden als Ebene skaliert und platziert)
+        W, H = 3840, 2160
     work = pfile.parent / ("work_draft" if a.draft else "work"); work.mkdir(exist_ok=True)
     cache = ROOT / ".graphics_cache"; cache.mkdir(exist_ok=True)
 
@@ -191,33 +283,46 @@ def main():
     ass = None
     if cap.get("enabled", True):
         print("[2/4] Untertitel (Whisper)")
-        words = transcribe(base, work, cap)
+        words = transcribe(base, work, cap, proj["_dir"])
         for fix in cap.get("replace", []):  # Korrekturen falsch erkannter Wörter
             for w in words:
                 if w["w"].strip(".,!?").lower() == fix[0].lower(): w["w"] = w["w"].replace(w["w"].strip(".,!?"), fix[1])
-        ass = build_ass(words, cap, work / "captions.ass", a.draft)
+        fps = proj.get("fps", FPS)
+        hide = [(float(g["at"]), float(g["at"]) + g.get("props", {}).get("frames", 0) / fps)
+                for g in proj.get("graphics", []) if g.get("hide_captions")]
+        ass = build_ass(words, cap, work / "captions.ass", a.draft, hide)
 
     print("[3/4] Motion Graphics")
     gfx = []
     for g in proj.get("graphics", []):
         g["_day"] = proj["day"]
-        gfx.append((float(g.get("at", 0)), render_graphic(g, cache, a.draft)))
+        gfx.append((float(g.get("at", 0)), render_graphic(g, cache, a.draft, proj.get("fps", FPS)), g))
 
     print("[4/4] Finales Video")
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-stats", "-i", base]
-    for at, f in gfx: cmd += ["-itsoffset", at, "-i", f]
+    for at, f, _ in gfx: cmd += ["-itsoffset", at, "-i", f]
     music = proj.get("music")
     if music: cmd += ["-stream_loop", "-1", "-i", (proj["_dir"] / music["file"]).resolve()]
     fc, last = [], "0:v"
-    for i, _ in enumerate(gfx, 1):
-        fc.append(f"[{last}][{i}:v]overlay=0:0:eof_action=pass:format=auto[v{i}]"); last = f"v{i}"
+    k = 0.5 if a.draft else 1.0
+    for i, (_, _, g) in enumerate(gfx, 1):
+        sc, dy = float(g.get("scale", 1.0)), int(float(g.get("dy", 0)) * k)
+        src = f"[{i}:v]"
+        if sc != 1.0:
+            fc.append(f"[{i}:v]scale=iw*{sc}:-2:flags=lanczos[g{i}]"); src = f"[g{i}]"
+        dx = int(float(g.get("dx", 0)) * k)
+        fc.append(f"[{last}]{src}overlay=(W-w)/2+{dx}:(H-h)/2+{dy}:eof_action=pass:format=auto[v{i}]"); last = f"v{i}"
     if ass:
         fc.append(f"[{last}]subtitles={ass}:fontsdir={FONTS}[vs]"); last = "vs"
     fc.append(f"[{last}]format=yuv420p[vout]")
     # Ton: Stimme + Soundeffekte der Grafiken (+ optional Musik)
     sfx_vol = proj.get("sfx", {}).get("volume", 1.0)
-    mix = ["[0:a]"]
-    for i, (at, f) in enumerate(gfx, 1):
+    voice = "[0:a]"
+    if proj.get("voice"):   # Stimme: Rumpeln weg, leichtes Entrauschen, sanft komprimieren
+        fc.append("[0:a]highpass=f=80,afftdn=nr=8:nf=-42:tn=1,acompressor=threshold=-22dB:ratio=2.5:attack=8:release=120:makeup=2[vox]")
+        voice = "[vox]"
+    mix = [voice]
+    for i, (at, f, _) in enumerate(gfx, 1):
         if has_audio(f) and sfx_vol > 0:
             ms = int(at * 1000)
             fc.append(f"[{i}:a]asetpts=PTS-STARTPTS,aresample=48000,volume={sfx_vol},adelay={ms}:all=1[s{i}]")
@@ -230,12 +335,12 @@ def main():
         fc.append(f"{''.join(mix)}amix=inputs={len(mix)}:duration=first:normalize=0[mix]")
         fc.append("[mix]loudnorm=I=-14:TP=-1.0:LRA=11[aout]")
     else:
-        fc.append("[0:a]loudnorm=I=-14:TP=-1.0:LRA=11[aout]")
+        fc.append(f"{voice}loudnorm=I=-14:TP=-1.0:LRA=11[aout]")
     name = proj.get("output", f"RoadToPrime_Tag{proj['day']:02d}") + ("_draft" if a.draft else "_4K") + ".mp4"
     out = pfile.parent / name
     cmd += ["-filter_complex", ";".join(fc), "-map", "[vout]", "-map", "[aout]", "-t", dur,
             "-c:v", "libx264", "-preset", "veryfast" if a.draft else "slow", "-crf", "22" if a.draft else "16",
-            "-profile:v", "high", "-level", "5.2", "-r", FPS, "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
+            "-profile:v", "high", "-level", "5.2", "-r", proj.get("fps", FPS), "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
             "-c:a", "aac", "-b:a", "320k", "-ar", "48000", "-movflags", "+faststart", out]
     run(cmd)
     print("\nFERTIG:", out)

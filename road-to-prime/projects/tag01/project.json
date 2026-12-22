@@ -1,20 +1,345 @@
 {
   "day": 1,
+  "fps": 25,
+  "format": "landscape",
   "look": "golden",
-  "look_strength": 1.0,
+  "look_strength": 0.85,
+  "denoise": "hqdn3d=2:1.5:5:4",
+  "voice": true,
   "clips": [
-    {"file": "raw/take_best.mov", "start": 0, "end": null},
-    {"file": "raw/broll_haram.mov", "start": 0, "end": 3, "volume": 0.0}
+    {
+      "file": "raw/C0981.mp4",
+      "start": 54.28,
+      "end": 56.64,
+      "crop_x": 0.42,
+      "zoom": 1.0,
+      "fade": 0.012,
+      "adjust": "eq=gamma=0.98:contrast=1.16:saturation=1.05"
+    },
+    {
+      "file": "raw/C0981.mp4",
+      "start": 11.4,
+      "end": 13.76,
+      "crop_x": 0.44,
+      "zoom": 1.12,
+      "fade": 0.012,
+      "adjust": "eq=gamma=0.98:contrast=1.16:saturation=1.05"
+    },
+    {
+      "file": "raw/C0981.mp4",
+      "start": 14.08,
+      "end": 18.0,
+      "crop_x": 0.47,
+      "zoom": 1.0,
+      "fade": 0.012,
+      "adjust": "eq=gamma=0.98:contrast=1.16:saturation=1.05"
+    },
+    {
+      "file": "raw/C0981.mp4",
+      "start": 18.24,
+      "end": 20.96,
+      "crop_x": 0.47,
+      "zoom": 1.12,
+      "fade": 0.012,
+      "adjust": "eq=gamma=0.98:contrast=1.16:saturation=1.05"
+    },
+    {
+      "file": "raw/C0981.mp4",
+      "start": 21.12,
+      "end": 23.52,
+      "crop_x": 0.46,
+      "zoom": 1.0,
+      "fade": 0.012,
+      "adjust": "eq=gamma=0.98:contrast=1.16:saturation=1.05"
+    },
+    {
+      "file": "raw/C0981.mp4",
+      "start": 29.92,
+      "end": 31.92,
+      "crop_x": 0.56,
+      "zoom": 1.0,
+      "fade": 0.012,
+      "adjust": "eq=gamma=0.98:contrast=1.16:saturation=1.05"
+    },
+    {
+      "file": "raw/C0981.mp4",
+      "start": 32.8,
+      "end": 33.64,
+      "crop_x": 0.5,
+      "zoom": 1.0,
+      "fade": 0.012,
+      "adjust": "eq=gamma=0.98:contrast=1.16:saturation=1.05"
+    },
+    {
+      "file": "raw/C0981.mp4",
+      "start": 35.2,
+      "end": 36.44,
+      "crop_x": 0.48,
+      "zoom": 1.0,
+      "fade": 0.012,
+      "adjust": "eq=gamma=0.98:contrast=1.16:saturation=1.05"
+    },
+    {
+      "file": "raw/C0981.mp4",
+      "start": 36.48,
+      "end": 37.88,
+      "crop_x": 0.48,
+      "zoom": 1.12,
+      "fade": 0.012,
+      "adjust": "eq=gamma=0.98:contrast=1.16:saturation=1.05"
+    },
+    {
+      "file": "raw/C0981.mp4",
+      "start": 39.52,
+      "end": 41.84,
+      "crop_x": 0.48,
+      "zoom": 1.0,
+      "fade": 0.012,
+      "adjust": "eq=gamma=0.98:contrast=1.16:saturation=1.05"
+    },
+    {
+      "file": "raw/C0981.mp4",
+      "start": 42.56,
+      "end": 44.72,
+      "crop_x": 0.44,
+      "zoom": 1.12,
+      "fade": 0.012,
+      "adjust": "eq=gamma=0.98:contrast=1.16:saturation=1.05"
+    },
+    {
+      "file": "raw/C0982.mp4",
+      "start": 36.96,
+      "end": 38.52,
+      "crop_x": 0.43,
+      "zoom": 1.0,
+      "fade": 0.012,
+      "adjust": "eq=gamma=1.14:contrast=1.07:saturation=1.06"
+    },
+    {
+      "file": "raw/C0982.mp4",
+      "start": 39.04,
+      "end": 42.96,
+      "crop_x": 0.43,
+      "zoom": 1.12,
+      "fade": 0.012,
+      "adjust": "eq=gamma=1.14:contrast=1.07:saturation=1.06"
+    },
+    {
+      "file": "raw/C0982.mp4",
+      "start": 43.72,
+      "end": 48.44,
+      "crop_x": 0.43,
+      "zoom": 1.0,
+      "fade": 0.012,
+      "adjust": "eq=gamma=1.14:contrast=1.07:saturation=1.06"
+    },
+    {
+      "file": "raw/C0982.mp4",
+      "start": 48.56,
+      "end": 52.64,
+      "crop_x": 0.43,
+      "zoom": 1.12,
+      "fade": 0.012,
+      "adjust": "eq=gamma=1.14:contrast=1.07:saturation=1.06"
+    },
+    {
+      "file": "raw/C0982.mp4",
+      "start": 73.68,
+      "end": 75.96,
+      "crop_x": 0.43,
+      "zoom": 1.0,
+      "fade": 0.012,
+      "adjust": "eq=gamma=1.14:contrast=1.07:saturation=1.06"
+    },
+    {
+      "file": "raw/C0982.mp4",
+      "start": 76.2,
+      "end": 78.24,
+      "crop_x": 0.43,
+      "zoom": 1.12,
+      "fade": 0.012,
+      "adjust": "eq=gamma=1.14:contrast=1.07:saturation=1.06"
+    },
+    {
+      "file": "raw/C0982.mp4",
+      "start": 78.96,
+      "end": 80.72,
+      "crop_x": 0.43,
+      "zoom": 1.0,
+      "fade": 0.012,
+      "adjust": "eq=gamma=1.14:contrast=1.07:saturation=1.06"
+    },
+    {
+      "file": "raw/C0982.mp4",
+      "start": 107.2,
+      "end": 111.36,
+      "crop_x": 0.43,
+      "zoom": 1.12,
+      "fade": 0.012,
+      "adjust": "eq=gamma=1.14:contrast=1.07:saturation=1.06"
+    },
+    {
+      "file": "raw/C0982.mp4",
+      "start": 112.08,
+      "end": 115.64,
+      "crop_x": 0.43,
+      "zoom": 1.0,
+      "fade": 0.012,
+      "adjust": "eq=gamma=1.14:contrast=1.07:saturation=1.06"
+    },
+    {
+      "file": "raw/C0982.mp4",
+      "start": 116.16,
+      "end": 118.96,
+      "crop_x": 0.43,
+      "zoom": 1.12,
+      "fade": 0.012,
+      "adjust": "eq=gamma=1.14:contrast=1.07:saturation=1.06"
+    },
+    {
+      "file": "raw/C0982.mp4",
+      "start": 123.72,
+      "end": 126.56,
+      "crop_x": 0.43,
+      "zoom": 1.0,
+      "fade": 0.012,
+      "adjust": "eq=gamma=1.14:contrast=1.07:saturation=1.06"
+    },
+    {
+      "file": "raw/C0982.mp4",
+      "start": 127.6,
+      "end": 129.68,
+      "crop_x": 0.43,
+      "zoom": 1.12,
+      "fade": 0.012,
+      "adjust": "eq=gamma=1.14:contrast=1.07:saturation=1.06"
+    },
+    {
+      "file": "raw/C0982.mp4",
+      "start": 129.68,
+      "end": 130.6,
+      "crop_x": 0.43,
+      "zoom": 1.0,
+      "fade": 0.012,
+      "adjust": "eq=gamma=1.14:contrast=1.07:saturation=1.06"
+    },
+    {
+      "file": "raw/C0982.mp4",
+      "start": 132.0,
+      "end": 132.76,
+      "crop_x": 0.43,
+      "zoom": 1.12,
+      "fade": 0.012,
+      "adjust": "eq=gamma=1.14:contrast=1.07:saturation=1.06"
+    }
   ],
   "captions": {
     "enabled": true,
     "language": "de",
-    "model": "small",
-    "keywords": ["entschieden", "100", "Bismillah", "Prime"],
-    "replace": []
+    "words_file": "work/words_edit.json",
+    "keywords": [
+      "mekka",
+      "haram",
+      "umrah",
+      "leben",
+      "100",
+      "challenge",
+      "abnehmen",
+      "10.000",
+      "2.300",
+      "sporteinheit",
+      "april",
+      "liegestütze",
+      "klimmzug",
+      "ausreden",
+      "23:59"
+    ],
+    "style": "cinema",
+    "size": 104
   },
   "graphics": [
-    {"type": "Header", "at": 0},
-    {"type": "Challenge", "at": 18, "props": {"title": "100 Tage durchziehen", "success": true, "revealAt": 45}}
-  ]
+    {
+      "type": "Header",
+      "at": 0.0,
+      "scale": 0.85,
+      "dx": 1000,
+      "dy": 441,
+      "props": {
+        "fps": 25
+      }
+    },
+    {
+      "type": "Clock",
+      "at": 13.76,
+      "scale": 0.8,
+      "dx": 1150,
+      "dy": 496,
+      "props": {
+        "fps": 25,
+        "frames": 110,
+        "flipAt": 65,
+        "from": "23:59",
+        "to": "00:00",
+        "label": "Tag 1 startet",
+        "caption": "Mekka · Ortszeit"
+      }
+    },
+    {
+      "type": "Rules",
+      "at": 27.19,
+      "scale": 0.8,
+      "dx": 1150,
+      "dy": 240,
+      "props": {
+        "fps": 25,
+        "frames": 186,
+        "title": "Jeden Tag · 100 Tage",
+        "items": [
+          {
+            "icon": "steps",
+            "text": "10.000 Schritte",
+            "at": 24
+          },
+          {
+            "icon": "kcal",
+            "text": "2.300 kcal",
+            "at": 64
+          },
+          {
+            "icon": "sport",
+            "text": "Sport",
+            "sub": "wenn möglich",
+            "at": 142
+          }
+        ]
+      }
+    },
+    {
+      "type": "Calendar",
+      "at": 40.28,
+      "scale": 0.8,
+      "dx": 1150,
+      "dy": 200,
+      "props": {
+        "fps": 25,
+        "frames": 101,
+        "results": "",
+        "footer": "23.12.2026  →  01.04.2027"
+      }
+    },
+    {
+      "type": "Header",
+      "at": 57.44,
+      "scale": 0.85,
+      "dx": 1000,
+      "dy": 441,
+      "props": {
+        "fps": 25,
+        "frames": 94
+      }
+    }
+  ],
+  "sfx": {
+    "volume": 0.8
+  }
 }

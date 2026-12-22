@@ -2,10 +2,10 @@ import React from 'react';
 import {spring, useCurrentFrame, useVideoConfig} from 'remotion';
 import {Card, InOut, Label, Sfx, Stage, T, useEnterExit} from './theme';
 
-export type CalendarProps = {day: number; results: string; total?: number};
+export type CalendarProps = {day: number; results: string; total?: number; footer?: string};
 
 /** 100-Tage-Raster ("Daily Activity"): g = geschafft (grün), r = verpasst (rot), heute = gelber Ring. */
-export const Calendar: React.FC<CalendarProps> = ({day, results, total = 100}) => {
+export const Calendar: React.FC<CalendarProps> = ({day, results, total = 100, footer}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const {style} = useEnterExit(0);
@@ -34,10 +34,14 @@ export const Calendar: React.FC<CalendarProps> = ({day, results, total = 100}) =
             );
           })}
         </div>
-        <div style={{marginTop: 48, display: 'flex', gap: 60, fontSize: 56, fontWeight: 700}}>
-          <span><span style={{color: T.green}}>●</span> {green} geschafft</span>
-          <span style={{color: T.muted}}>🔥 Streak {streak}</span>
-        </div>
+        {footer ? (
+          <div style={{marginTop: 48, fontSize: 64, fontWeight: 800, textAlign: 'center', letterSpacing: 2}}>{footer}</div>
+        ) : (
+          <div style={{marginTop: 48, display: 'flex', gap: 60, fontSize: 56, fontWeight: 700}}>
+            <span><span style={{color: T.green}}>●</span> {green} geschafft</span>
+            <span style={{color: T.muted}}>🔥 Streak {streak}</span>
+          </div>
+        )}
       </Card>
     </Stage>
   );
