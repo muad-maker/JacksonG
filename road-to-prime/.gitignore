@@ -6,3 +6,4 @@ projects/*/work_draft/
 projects/*/raw/
 projects/*/*.mp4
 projects/_test/
+__pycache__/
