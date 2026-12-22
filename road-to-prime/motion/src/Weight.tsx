@@ -13,7 +13,7 @@ export const Weight: React.FC<WeightProps> = ({weights}) => {
   const last = weights[weights.length - 1];
   const diff = weights.length > 1 ? last - weights[weights.length - 2] : 0;
   const total = last - weights[0];
-  const shown = interpolate(frame, [10, 50], [0, last], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic)});
+  const shown = interpolate(frame, [10, 50], [weights[0], last], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic)});
   const f1 = (n: number) => n.toLocaleString('de-DE', {minimumFractionDigits: 1, maximumFractionDigits: 1});
   return (
     <Stage top={900}>

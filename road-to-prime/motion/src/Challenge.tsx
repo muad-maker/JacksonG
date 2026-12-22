@@ -27,7 +27,7 @@ export const Challenge: React.FC<ChallengeProps> = ({title, success, revealAt = 
             <div style={{width: 190, height: 190, borderRadius: 95, background: `${accent}26`, border: `5px solid ${accent}`, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: `0 0 ${60 + pulse * 50}px ${accent}aa`}}>
               {success ? <Check size={130} color={accent} /> : <Cross size={110} color={accent} />}
             </div>
-            <div style={{fontSize: 112, fontWeight: 900, color: accent, letterSpacing: 2}}>{success ? 'GESCHAFFT' : 'NICHT GESCHAFFT'}</div>
+            <div style={{fontSize: success ? 112 : 92, fontWeight: 900, color: accent, letterSpacing: 2, whiteSpace: 'nowrap'}}>{success ? 'GESCHAFFT' : 'NICHT GESCHAFFT'}</div>
           </div>
           {!shown && (
             <div style={{marginTop: 56, fontSize: 60, fontWeight: 700, color: T.muted, opacity: 0.5 + 0.5 * Math.sin(frame / 5)}}>Ergebnis …</div>
