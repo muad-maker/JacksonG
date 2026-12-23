@@ -90,7 +90,7 @@ def grade(rgb, p):
     # Blau in den Tiefen minimal aufhellen, damit der Stoff Zeichnung hat
     L = L + 0.018 * blue * np.clip((0.55 - L) / 0.35, 0, 1)
     # Sättigungs-Soft-Clip: nie knallig
-    cmax = 0.16
+    cmax = p.get("cmax", 0.16)
     C = cmax * np.tanh(C / cmax)
     a, b = C * np.cos(np.radians(h)), C * np.sin(np.radians(h))
     # Wärme: Lichter (Marmor, Lampen) Richtung Champagner, Mitten minimal
