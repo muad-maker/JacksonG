@@ -119,130 +119,144 @@
       "denoise": "hqdn3d=1.2:1:3:2.5"
     },
     {
-      "file": "raw/C0982.mp4",
+      "file": "raw/orig/C0982.MP4",
       "start": 36.96,
       "end": 38.52,
       "crop_x": 0.43,
       "zoom": 1.0,
       "fade": 0.012,
-      "look": "slog_cafe"
+      "look": "slog_cafe",
+      "denoise": "hqdn3d=1.2:1:3:2.5"
     },
     {
-      "file": "raw/C0982.mp4",
+      "file": "raw/orig/C0982.MP4",
       "start": 39.04,
       "end": 42.96,
       "crop_x": 0.43,
       "zoom": 1.12,
       "fade": 0.012,
-      "look": "slog_cafe"
+      "look": "slog_cafe",
+      "denoise": "hqdn3d=1.2:1:3:2.5"
     },
     {
-      "file": "raw/C0982.mp4",
+      "file": "raw/orig/C0982.MP4",
       "start": 43.72,
       "end": 48.44,
       "crop_x": 0.43,
       "zoom": 1.0,
       "fade": 0.012,
-      "look": "slog_cafe"
+      "look": "slog_cafe",
+      "denoise": "hqdn3d=1.2:1:3:2.5"
     },
     {
-      "file": "raw/C0982.mp4",
+      "file": "raw/orig/C0982.MP4",
       "start": 48.56,
       "end": 52.64,
       "crop_x": 0.43,
       "zoom": 1.12,
       "fade": 0.012,
-      "look": "slog_cafe"
+      "look": "slog_cafe",
+      "denoise": "hqdn3d=1.2:1:3:2.5"
     },
     {
-      "file": "raw/C0982.mp4",
+      "file": "raw/orig/C0982.MP4",
       "start": 73.68,
       "end": 75.96,
       "crop_x": 0.43,
       "zoom": 1.0,
       "fade": 0.012,
-      "look": "slog_cafe"
+      "look": "slog_cafe",
+      "denoise": "hqdn3d=1.2:1:3:2.5"
     },
     {
-      "file": "raw/C0982.mp4",
+      "file": "raw/orig/C0982.MP4",
       "start": 76.2,
       "end": 78.24,
       "crop_x": 0.43,
       "zoom": 1.12,
       "fade": 0.012,
-      "look": "slog_cafe"
+      "look": "slog_cafe",
+      "denoise": "hqdn3d=1.2:1:3:2.5"
     },
     {
-      "file": "raw/C0982.mp4",
+      "file": "raw/orig/C0982.MP4",
       "start": 78.96,
       "end": 80.72,
       "crop_x": 0.43,
       "zoom": 1.0,
       "fade": 0.012,
-      "look": "slog_cafe"
+      "look": "slog_cafe",
+      "denoise": "hqdn3d=1.2:1:3:2.5"
     },
     {
-      "file": "raw/C0982.mp4",
+      "file": "raw/orig/C0982.MP4",
       "start": 107.2,
       "end": 111.36,
       "crop_x": 0.43,
       "zoom": 1.12,
       "fade": 0.012,
-      "look": "slog_cafe"
+      "look": "slog_cafe",
+      "denoise": "hqdn3d=1.2:1:3:2.5"
     },
     {
-      "file": "raw/C0982.mp4",
+      "file": "raw/orig/C0982.MP4",
       "start": 112.08,
       "end": 115.64,
       "crop_x": 0.43,
       "zoom": 1.0,
       "fade": 0.012,
-      "look": "slog_cafe"
+      "look": "slog_cafe",
+      "denoise": "hqdn3d=1.2:1:3:2.5"
     },
     {
-      "file": "raw/C0982.mp4",
+      "file": "raw/orig/C0982.MP4",
       "start": 116.16,
       "end": 118.96,
       "crop_x": 0.43,
       "zoom": 1.12,
       "fade": 0.012,
-      "look": "slog_cafe"
+      "look": "slog_cafe",
+      "denoise": "hqdn3d=1.2:1:3:2.5"
     },
     {
-      "file": "raw/C0982.mp4",
+      "file": "raw/orig/C0982.MP4",
       "start": 123.72,
       "end": 126.56,
       "crop_x": 0.43,
       "zoom": 1.0,
       "fade": 0.012,
-      "look": "slog_cafe"
+      "look": "slog_cafe",
+      "denoise": "hqdn3d=1.2:1:3:2.5"
     },
     {
-      "file": "raw/C0982.mp4",
+      "file": "raw/orig/C0982.MP4",
       "start": 127.6,
       "end": 129.68,
       "crop_x": 0.43,
       "zoom": 1.12,
       "fade": 0.012,
-      "look": "slog_cafe"
+      "look": "slog_cafe",
+      "denoise": "hqdn3d=1.2:1:3:2.5"
     },
     {
-      "file": "raw/C0982.mp4",
+      "file": "raw/orig/C0982.MP4",
       "start": 129.68,
       "end": 130.6,
       "crop_x": 0.43,
       "zoom": 1.0,
       "fade": 0.012,
-      "look": "slog_cafe"
+      "look": "slog_cafe",
+      "denoise": "hqdn3d=1.2:1:3:2.5"
     },
     {
-      "file": "raw/C0982.mp4",
+      "file": "raw/orig/C0982.MP4",
       "start": 132.0,
       "end": 132.76,
       "crop_x": 0.43,
       "zoom": 1.12,
       "fade": 0.012,
-      "look": "slog_cafe"
+      "look": "slog_cafe",
+      "denoise": "hqdn3d=1.2:1:3:2.5"
     }
   ],
   "captions": {
