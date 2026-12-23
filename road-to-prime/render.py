@@ -331,6 +331,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("project")
     ap.add_argument("--draft", action="store_true", help="schnelle Vorschau in 1080p")
+    ap.add_argument("--audio-only", action="store_true", help="nur Ton neu mischen, fertiges Bild behalten")
     a = ap.parse_args()
     pfile = Path(a.project).resolve()
     proj = json.loads(pfile.read_text()); proj["_dir"] = pfile.parent
@@ -418,6 +419,18 @@ def main():
         print(f"  Lautheit gemessen: {m['input_i']} LUFS -> -14 LUFS linear")
     name = proj.get("output", f"RoadToPrime_Tag{proj['day']:02d}") + ("_draft" if a.draft else "_4K") + ".mp4"
     out = pfile.parent / name
+    if a.audio_only and out.exists():
+        # Nur Ton neu: Audio-Graph rendern und an das fertige Bild hängen (Video wird nur kopiert)
+        afc = [x for x in fc if (":a]" in x or "amix" in x or x.startswith("[vox]") or x.startswith("[0:a]") or "[aout]" in x)
+               and "[vout]" not in x]
+        wav = pfile.parent / "work" / "audio_mix.wav"
+        run([str(x) for x in cmd] + ["-filter_complex", ";".join(afc), "-map", "[aout]", "-t", str(dur), "-c:a", "pcm_s16le", "-ar", "48000", str(wav)])
+        for f in [out] + [p for p in [out.with_name(out.stem + "_HEVC.mp4")] if p.exists()]:
+            tmp = f.with_suffix(".tmp.mp4")
+            run(["ffmpeg", "-y", "-loglevel", "error", "-i", f, "-i", wav, "-map", "0:v", "-map", "1:a", "-c:v", "copy",
+                 "-c:a", "aac", "-b:a", "320k", "-ar", "48000", "-movflags", "+faststart", "-shortest", tmp])
+            tmp.replace(f); print("  Ton ersetzt:", f.name)
+        print("\nFERTIG:", out); return
     cmd += ["-filter_complex", ";".join(fc), "-map", "[vout]", "-map", "[aout]", "-t", dur,
             "-c:v", "libx264", "-preset", "veryfast" if a.draft else "slow", "-crf", "22" if a.draft else "16",
             "-profile:v", "high", "-level", "5.2", "-r", proj.get("fps", FPS), "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",

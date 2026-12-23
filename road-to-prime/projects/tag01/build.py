@@ -37,7 +37,7 @@ EDL = [
     (B, 107.24, 111.34, .43, 1.12, False, "Natürlich ist mein Ziel jetzt abzunehmen, aber gleichzeitig möchte ich auch etwas fit und sportlich werden."),
     (B, 112.20, 115.58, .43, 1.00, False, "Deswegen mache ich mir bestimmte Challenges, wie zum Beispiel wie viele Liegestütze ich schaffe,"),
     (B, 116.18, 118.92, .43, 1.12, False, "ob ich einen Klimmzug vielleicht schaffe, wer weiß."),
-    (B, 123.84, 126.50, .43, 1.00, False, "Morgen fliege ich nach Deutschland zurück."),
+    (B, 125.18, 126.72, .43, 1.00, True, "Morgen fliege ich zurück nach Deutschland."),   # nur der 2. Anlauf (1. war doppelt)
     (B, 127.60, 129.64, .43, 1.12, False, "Das heißt, ab da wird es richtig anfangen."),
     (B, 129.72, 130.56, .43, 1.00, False, "Ich fange aber jetzt schon an,"),
     (B, 132.02, 132.62, .43, 1.12, False, "also keine Ausreden."),
@@ -48,6 +48,9 @@ FIX = {"Kim": "Klimm", "-Zug": "zug", "viele": "wie viele", ",50": ":59", "Euro.
        ".000": ".000", ".300": ".300"}
 JOIN_NEXT = {"23", "10", "2", "Kim"}   # mit dem folgenden Token zu einem Wort verbinden
 
+# Handgesetzte Wörter, wo Whisper zwei Anläufe zusammengezogen hat
+OVERRIDE = {(B, 125.18): [("Morgen", 125.30, 125.52), ("fliege", 125.52, 125.72), ("ich", 125.72, 125.86),
+                          ("zurück", 125.86, 126.10), ("nach", 126.10, 126.25), ("Deutschland.", 126.25, 126.62)]}
 DROP = {(B, 115.58)}   # von Whisper erfundenes "Aber" in einer Pause
 
 KEYWORDS = ["mekka", "haram", "umrah", "leben", "100", "challenge", "abnehmen", "10.000", "2.300", "sporteinheit",
@@ -105,7 +108,8 @@ def main():
             ov = min(w["e"], e2) - max(w["s"], s2)
             if w["e"] > w["s"] and ov > 0.5 * (w["e"] - w["s"]): return True
             return w["e"] == w["s"] and e2 <= w["s"] <= e2 + 0.2   # Whisper setzt manche Endwörter ohne Länge hinter die Pause
-        seg = [w for w in words_src[src] if inside(w)]
+        seg = ([{"w": w, "s": ws, "e": we} for w, ws, we in OVERRIDE[(src, s)]] if (src, s) in OVERRIDE
+               else [w for w in words_src[src] if inside(w)])
         # Tokens reparieren und zusammenführen
         toks = []
         for w in seg:
@@ -167,7 +171,7 @@ def main():
         "captions": {"enabled": True, "language": "de", "words_file": "work/words_edit.json",
                      "keywords": KEYWORDS, "style": "serif"},
         "graphics": graphics,
-        "sfx": {"volume": 0.45},
+        "sfx": {"volume": 0.045},           # User: nur 10 % der vorherigen Lautstärke
     }
     (HERE / "project.json").write_text(json.dumps(proj, ensure_ascii=False, indent=2))
 
