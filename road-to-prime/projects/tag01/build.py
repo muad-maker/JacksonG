@@ -93,6 +93,8 @@ def main():
         orig = HERE / "raw" / "orig" / f"{src}.MP4"     # Kamera-Original (4K) statt 720p-Vorschau, gleiche Zeitbasis
         clip = {"file": f"raw/orig/{src}.MP4" if orig.exists() else f"raw/{src}.mp4", "start": s2, "end": e2,
                 "crop_x": x, "zoom": z, "fade": 0.012, "look": look}
+        cy = 0.38 if src == B else 0.32                   # Gesichtshöhe im Bild
+        clip["relight"] = f"vignette=angle=0.62:x0=w*0.5:y0=h*{cy}"
         if orig.exists():
             clip["denoise"] = "hqdn3d=1.2:1:3:2.5"          # nur leicht: echtes 4K braucht kaum Glättung
         clips.append(clip)
@@ -158,7 +160,7 @@ def main():
     ]
     proj = {
         "day": 1, "fps": FPS, "format": "landscape", "look_strength": 1.0,
-        "finish": "vignette=angle=0.32,noise=alls=3:allf=t",
+        "finish": "noise=alls=3:allf=t",
         "denoise": "hqdn3d=2:1.5:5:4",
         "voice": True, "level_match": True,
         "clips": clips,

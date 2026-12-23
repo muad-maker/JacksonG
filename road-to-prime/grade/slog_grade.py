@@ -19,11 +19,14 @@ LUTS = ROOT / "luts"
 
 SCENES = {
     # Mekka, Nacht vor dem Haram: kühles LED-Licht -> warm, Marmor cremig, Thobe tiefblau
-    "mekka": dict(exposure=-0.10, temp=0.080, tint=-0.006, contrast=1.28, toe=0.008, sat=1.06,
-                  blue_chroma=1.40, blue_hue=-2, warm_hi=0.034, warm_mid=0.012, skin_sat=1.05, shadow_cool=0.012),
+    # v2 "cinematic" nach Referenzen: tiefe Schwärzen, warme Lichter, kühle Schatten, Akzentfarben betont
+    "mekka": dict(exposure=-0.22, temp=0.080, tint=-0.006, contrast=1.44, toe=0.002, sat=1.14,
+                  blue_chroma=1.85, blue_hue=-2, warm_hi=0.046, warm_mid=0.010, skin_sat=1.05, shadow_cool=0.034,
+                  cmax=0.18, accents=[(112, 32, 1.7)], accent_cmax=0.07),
     # Café: Kunstlicht, ~1,5 Blenden unterbelichtet -> aufhellen, nur leicht wärmer
-    "cafe": dict(exposure=1.25, temp=0.010, tint=0.008, contrast=1.24, toe=0.012, sat=1.0,
-                 blue_chroma=1.40, blue_hue=-7, warm_hi=0.018, warm_mid=0.006, skin_sat=0.98, shadow_cool=0.010),
+    "cafe": dict(exposure=1.08, temp=0.024, tint=0.008, contrast=1.40, toe=0.004, sat=1.12,
+                 blue_chroma=1.95, blue_hue=-7, warm_hi=0.032, warm_mid=0.008, skin_sat=0.98, shadow_cool=0.030,
+                 cmax=0.18, accents=[(112, 32, 1.6)], accent_cmax=0.08),
 }
 
 SG3C_TO_709 = np.array([[1.6269474, -0.5401385, -0.0868089],
@@ -87,10 +90,16 @@ def grade(rgb, p):
     skin = band(55, 30)
     C = C * p["sat"] * (1 + (p["blue_chroma"] - 1) * blue) * (1 + (p["skin_sat"] - 1) * skin)
     h = h + p["blue_hue"] * blue                           # Blau minimal Richtung tiefes Navy
+    # Akzentfarben gezielt betonen (z. B. Warnwesten gelbgrün), Haut bleibt geschützt
+    acc = np.zeros_like(C)
+    for center, width, gain in p.get("accents", []):
+        m = band(center, width) * np.clip(C / 0.03, 0, 1) * (1 - skin)
+        C = C * (1 + (gain - 1) * m); acc = np.maximum(acc, m)
+    acc = np.maximum(acc, blue)
     # Blau in den Tiefen minimal aufhellen, damit der Stoff Zeichnung hat
     L = L + 0.018 * blue * np.clip((0.55 - L) / 0.35, 0, 1)
     # Sättigungs-Soft-Clip: nie knallig
-    cmax = p.get("cmax", 0.16)
+    cmax = p.get("cmax", 0.16) + p.get("accent_cmax", 0.0) * acc   # betonte Farben dürfen satter werden
     C = cmax * np.tanh(C / cmax)
     a, b = C * np.cos(np.radians(h)), C * np.sin(np.radians(h))
     # Wärme: Lichter (Marmor, Lampen) Richtung Champagner, Mitten minimal
