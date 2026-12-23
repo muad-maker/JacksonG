@@ -78,7 +78,8 @@ def grade_filter(info, look, strength, draft, c=None, proj=None):
         # HDR -> SDR Tonemapping (sonst sieht iPhone-Material auf TikTok blass/ausgebrannt aus)
         f += ["zscale=t=linear:npl=203", "format=gbrpf32le", "zscale=p=bt709",
               "tonemap=tonemap=hable:desat=0", "zscale=t=bt709:m=bt709:r=tv", "format=yuv444p10le"]
-    if proj.get("denoise"): f.append(proj["denoise"])          # vor dem Hochskalieren: Kompressionsrauschen glätten
+    dn = c.get("denoise", proj.get("denoise"))
+    if dn: f.append(dn)          # vor dem Hochskalieren: Kompressionsrauschen glätten
     if any(k in c for k in ("crop_x", "crop_y", "zoom")): f.append(crop_filter(info, c))
     if c.get("adjust", proj.get("adjust")): f.append(c.get("adjust", proj.get("adjust")))   # Belichtung/Kontrast vor dem Look
     f += [f"scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos", f"crop={w}:{h}", f"fps={fps}", "setsar=1"]

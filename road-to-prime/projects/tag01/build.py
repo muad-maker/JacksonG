@@ -90,7 +90,12 @@ def main():
         s2, e2 = round(round(s2 * FPS) / FPS, 3), round(round(e2 * FPS) / FPS, 3)   # auf Frame-Raster, sonst driftet Ton/Bild
         dur = round(e2 - s2, 3)
         look = "slog_cafe" if src == B else "slog_mekka"   # S-Log3-Grade pro Szene (grade/slog_grade.py)
-        clips.append({"file": f"raw/{src}.mp4", "start": s2, "end": e2, "crop_x": x, "zoom": z, "fade": 0.012, "look": look})
+        orig = HERE / "raw" / "orig" / f"{src}.MP4"     # Kamera-Original (4K) statt 720p-Vorschau, gleiche Zeitbasis
+        clip = {"file": f"raw/orig/{src}.MP4" if orig.exists() else f"raw/{src}.mp4", "start": s2, "end": e2,
+                "crop_x": x, "zoom": z, "fade": 0.012, "look": look}
+        if orig.exists():
+            clip["denoise"] = "hqdn3d=1.2:1:3:2.5"          # nur leicht: echtes 4K braucht kaum Glättung
+        clips.append(clip)
         report.append(f"{idx:2d} {src} {s2:7.2f}-{e2:7.2f} ({dur:4.2f}s) @ {t:6.2f}  {text}")
         def inside(w):
             if (src, w["s"]) in DROP: return False
