@@ -94,7 +94,7 @@ def main():
         clip = {"file": f"raw/orig/{src}.MP4" if orig.exists() else f"raw/{src}.mp4", "start": s2, "end": e2,
                 "crop_x": x, "zoom": z, "fade": 0.012, "look": look}
         cy = 0.38 if src == B else 0.32                   # Gesichtshöhe im Bild
-        clip["relight"] = f"vignette=angle=0.62:x0=w*0.5:y0=h*{cy}"
+        clip["relight"] = "vignette=angle=0.5"                 # weiches Masking, zentriert (kein harter Rand)
         if orig.exists():
             clip["denoise"] = "hqdn3d=1.2:1:3:2.5"          # nur leicht: echtes 4K braucht kaum Glättung
         clips.append(clip)
@@ -165,7 +165,7 @@ def main():
         "voice": True, "level_match": True,
         "clips": clips,
         "captions": {"enabled": True, "language": "de", "words_file": "work/words_edit.json",
-                     "keywords": KEYWORDS, "style": "cinema", "size": 104},
+                     "keywords": KEYWORDS, "style": "serif"},
         "graphics": graphics,
         "sfx": {"volume": 0.45},
     }

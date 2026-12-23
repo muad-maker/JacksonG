@@ -211,7 +211,53 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     return out
 
 
+def build_ass_serif(words, cfg, out, draft, hide=()):
+    """Kleine Serifen-Untertitel (Buchschrift, Gold): kurze 2-4-Wort-Phrasen, ganze Phrase auf einmal."""
+    scale = 0.5 if draft else 1.0
+    size = int(cfg.get("size", 108 if W > H else 96) * scale)
+    y = int(cfg.get("y", H * (0.865 if W > H else 0.70)) * scale)
+    max_chars = cfg.get("max_chars", 24)
+    color = cfg.get("color", "&H3AC6F4&")          # Gold #F4C63A (BGR)
+    font = cfg.get("font", "Crimson Text SemiBold")
+    groups, cur = [], []
+    for i, w in enumerate(words):
+        cur.append(w)
+        gap = words[i + 1]["s"] - w["e"] if i + 1 < len(words) else 9
+        nxt_len = len(" ".join(x["w"] for x in cur)) + (len(words[i + 1]["w"]) + 1 if i + 1 < len(words) else 0)
+        if gap > 0.35 or w["w"][-1:] in ".!?" or (w["w"][-1:] in ",;:" and len(cur) >= 2) or nxt_len > max_chars:
+            groups.append(cur); cur = []
+    if cur: groups.append(cur)
+    head = f"""[Script Info]
+ScriptType: v4.00+
+PlayResX: {int(W*scale)}
+PlayResY: {int(H*scale)}
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: S,{font},{size},{color},{color},&H78000000&,&H70000000&,0,0,0,0,100,100,0,0,1,{max(1,int(2*scale))},{max(1,int(2*scale))},2,80,80,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+"""
+    lines = []
+    for gi, g in enumerate(groups):
+        nxt = groups[gi + 1][0]["s"] if gi + 1 < len(groups) else 1e9
+        start = max(g[0]["s"] - 0.05, 0)
+        end = min(g[-1]["e"] + 0.25, nxt - 0.02)
+        if any(a <= start < b for a, b in hide):
+            continue
+        text = " ".join(x["w"] for x in g)
+        pos = r"{\pos(%d,%d)\blur%d\fad(90,90)}" % (int(W * scale / 2), y, max(1, int(3 * scale)))
+        lines.append(f"Dialogue: 0,{ass_time(start)},{ass_time(end)},S,,0,0,0,,{pos}{text}")
+    out.write_text(head + "\n".join(lines) + "\n", encoding="utf-8")
+    return out
+
+
 def build_ass(words, cfg, out, draft, hide=()):
+    if cfg.get("style") == "serif":
+        return build_ass_serif(words, cfg, out, draft, hide)
     if cfg.get("style") == "cinema":
         return build_ass_cinema(words, cfg, out, draft, hide)
     scale = 0.5 if draft else 1.0
